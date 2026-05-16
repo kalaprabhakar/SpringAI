@@ -1,6 +1,7 @@
 package com.spring.ai.AI_Project.ChatController;
 
-import org.springframework.ai.chat.client.ChatClient;
+import com.spring.ai.AI_Project.springaiservice.ISpringAIService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,14 +13,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/")
 public class SpringAIPromptController {
 
-    private ChatClient chatClient;
-    SpringAIPromptController(ChatClient.Builder builder){
-        this.chatClient =  builder.build();
-    }
+    @Autowired
+    private ISpringAIService iSpringAIService;
     @GetMapping("/chat")
     public ResponseEntity<String> chat(@RequestParam(value = "q",required = true )String q){
-        var res =  chatClient.prompt(q).call().content();
-        return  ResponseEntity.status(HttpStatus.CREATED).body(res);
+        return  ResponseEntity.status(HttpStatus.CREATED).body(iSpringAIService.getPromptResult(q));
+    }
+    @GetMapping("/chat-system")
+    public ResponseEntity<String> chatWithSystemAdd(@RequestParam(value = "q" , required = true) String q){
+        return  ResponseEntity.status(HttpStatus.CREATED).body(iSpringAIService.getPromptResultWithSystem(q));
     }
 
 }
